@@ -1,0 +1,80 @@
+# Instalación y uso
+
+## Requisitos
+
+- Python 3.12
+- Node.js 20 o superior
+- pnpm
+- Unos 5 GB libres para TensorFlow y PyTorch
+
+No hace falta GPU para analizar fotos. En un portátil sin GPU, una foto tarda entre unos segundos y unos 20 segundos.
+
+## Poner a funcionar la API
+
+En una terminal, desde la raíz del repositorio:
+
+```powershell
+cd vision-service
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app:app --port 8000
+```
+
+La primera vez descarga `yolov8m.pt` (unos 50 MB). Cargar los modelos tarda alrededor de un minuto. La API está lista cuando aparece `Application startup complete`.
+
+## Poner a funcionar la página
+
+En otra terminal:
+
+```powershell
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Abre `http://localhost:5173`.
+
+Para abrirla desde un celular conectado a la misma red WiFi, usa `pnpm dev --host` y entra con la dirección que muestra la terminal en `Network`.
+
+## Usar la plataforma
+
+1. Elige uno de los tres salones.
+2. Pulsa **Subir foto** y escoge una imagen JPG, PNG o WebP de hasta 15 MB.
+3. Espera el análisis. La imagen vuelve con un recuadro por persona, su rol y su confianza.
+4. A la derecha aparecen el total, el conteo por rol y el porcentaje de la capacidad del salón.
+
+Cada salón guarda su último resultado mientras la página siga abierta. Al recargarla se pierde.
+
+Colores de los recuadros:
+
+| Color | Rol |
+|---|---|
+| Azul | Estudiante |
+| Verde | Aseo |
+| Rojo | Seguridad |
+| Gris | Indeterminado: hay una persona, pero el modelo no está seguro del rol |
+
+## Cambiar los salones
+
+Están en la constante `SALONES` de `frontend/src/app/App.tsx`. Cada uno tiene `id`, `nombre` y `capacidad`.
+
+## Pruebas
+
+Dentro de `vision-service`, con el entorno activado:
+
+```powershell
+python test_roles_salon.py   # etiquetado y dataset, sin modelos (segundos)
+python test_app.py           # API con los modelos reales (1-2 minutos)
+```
+
+Cada una imprime `OK` si todo está bien.
+
+## Problemas comunes
+
+| Mensaje o síntoma | Causa | Solución |
+|---|---|---|
+| "El servicio de análisis no está listo" | La API está apagada o sigue cargando | Espera un minuto o enciéndela |
+| "El archivo no es una imagen válida" | Archivo dañado o formato no soportado, como HEIC | Conviértelo a JPG |
+| "La foto supera los 15 MB" | Archivo muy grande | Usa una versión más liviana |
+| No se activa `Activate.ps1` | PowerShell bloquea scripts | `Set-ExecutionPolicy -Scope Process RemoteSigned` en esa terminal |
