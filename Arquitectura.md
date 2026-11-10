@@ -30,7 +30,7 @@ En desarrollo, Vite reenvía las peticiones a `/analizar` hacia `http://127.0.0.
 1. La página envía el archivo a `POST /analizar`.
 2. La API rechaza archivos de más de 15 MB o que no sean imágenes.
 3. La imagen se abre y se corrige su rotación, porque los celulares la guardan aparte en los datos EXIF.
-4. YOLOv8m encuentra a las personas con confianza de al menos 0,40. Se ignoran las de menos de 16 píxeles de lado.
+4. YOLOv8m analiza la foto a 960 px y encuentra a las personas con confianza de al menos 0,40. Se ignoran las de menos de 16 píxeles de lado. A 640 px se perdían estudiantes tapados al fondo y una persona con su balde contaba doble; a 1280 px aparecían personas que no existen.
 5. Cada persona se recorta y EfficientNetB0 la clasifica. Si la confianza del rol es menor a 0,60, queda como **Indeterminado**, pero sigue contando en el total.
 6. La API dibuja los recuadros y devuelve el conteo y la imagen.
 

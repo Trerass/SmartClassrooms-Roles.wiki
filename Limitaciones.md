@@ -7,7 +7,8 @@ Lo que conviene tener presente al usarlo o presentarlo.
 - **El rol se equivoca alrededor de 1 de cada 5 veces** en las imágenes de prueba, que también vienen de internet. En salones reales puede ser peor.
 - **El modelo aprendió de fotos de la web.** Los uniformes, los ángulos y los lugares pueden ser distintos a los de sus salones.
 - **Se fija en lo que parece, no en lo que hace la persona.** En una foto de prueba, una persona con escoba sale como Aseo, pero unos estudiantes recogiendo basura salen como Estudiante.
-- **Personas muy tapadas o muy pequeñas.** Con fotos muy reducidas se pierden personas: un mosaico de 20 personas a 277×277 píxeles dio 18. Usa fotos de buena resolución.
+- **Personas muy tapadas o muy pequeñas.** Con fotos muy reducidas o personas casi ocultas se pierden detecciones. Usa fotos de buena resolución.
+- **Algunas personas quedan como Indeterminado.** Se cuentan, pero sin rol. En la foto de prueba con 15 estudiantes y 1 persona de aseo, el resultado fue 14 estudiantes, 1 de aseo y 1 indeterminado.
 - **El porcentaje de capacidad cuenta a todas las personas**, incluidas las de aseo y seguridad.
 
 ## Funcionamiento
