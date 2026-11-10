@@ -41,10 +41,11 @@ Para abrirla desde un celular conectado a la misma red WiFi, usa `pnpm dev --hos
 
 1. Elige uno de los tres salones.
 2. Pulsa **Subir foto** y escoge una imagen JPG, PNG o WebP de hasta 15 MB.
-3. Espera el análisis. La imagen vuelve con un recuadro por persona, su rol y su confianza.
+3. Pulsa **Procesar** y espera. La imagen vuelve con un recuadro por persona, su rol y su confianza.
 4. A la derecha aparecen el total, el conteo por rol y el porcentaje de la capacidad del salón.
+5. Pulsa **Quitar foto** para borrar la imagen y su resultado, y subir otro ejemplo.
 
-Cada salón guarda su último resultado mientras la página siga abierta. Al recargarla se pierde.
+Los salones son solo espacios de ejemplo: cada uno guarda su propia foto mientras la página siga abierta. Al recargarla se pierden.
 
 Colores de los recuadros:
 
