@@ -62,20 +62,28 @@ Están en la constante `SALONES` de `frontend/src/app/App.tsx`. Cada uno tiene `
 
 ## Pruebas
 
-Dentro de `vision-service`, con el entorno activado:
+GitHub Actions ejecuta las pruebas rápidas y compila la página en cada `push`. Para correrlas a mano, dentro de `vision-service` con el entorno activado:
 
 ```powershell
 python test_roles_salon.py   # etiquetado y dataset, sin modelos (segundos)
+python test_api_errores.py   # errores de la API, sin modelos (segundos)
 python test_app.py           # API con los modelos reales (1-2 minutos)
 ```
 
-Cada una imprime `OK` si todo está bien.
+Cada una imprime `OK` si todo está bien. Para la página, dentro de `frontend`:
+
+```powershell
+pnpm test
+```
 
 ## Problemas comunes
 
 | Mensaje o síntoma | Causa | Solución |
 |---|---|---|
 | "El servicio de análisis no está listo" | La API está apagada o sigue cargando | Espera un minuto o enciéndela |
-| "El archivo no es una imagen válida" | Archivo dañado o formato no soportado, como HEIC | Conviértelo a JPG |
+| "No se pudo conectar con el servicio de análisis" | Sin conexión con la API, o pasaron 3 minutos sin respuesta | Revisa que la API siga encendida y reintenta |
+| "No se pudo analizar la foto" | Falló el modelo; el detalle queda en la terminal de la API | Reintenta y revisa esa terminal |
+| "Formato no admitido" | La foto no es JPG, PNG ni WebP, por ejemplo HEIC | Conviértela a JPG |
+| "El archivo no es una imagen válida" | Archivo dañado o que no es una imagen | Usa otra foto |
 | "La foto supera los 15 MB" | Archivo muy grande | Usa una versión más liviana |
 | No se activa `Activate.ps1` | PowerShell bloquea scripts | `Set-ExecutionPolicy -Scope Process RemoteSigned` en esa terminal |

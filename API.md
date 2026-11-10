@@ -40,5 +40,6 @@ curl.exe -F "foto=@foto_salon.jpg" http://127.0.0.1:8000/analizar
 | 400 | El archivo está vacío, dañado o no es una imagen |
 | 413 | La foto supera los 15 MB |
 | 422 | Falta el campo `foto` |
+| 500 | Falló el análisis; el detalle queda en el registro de la API |
 
 Si una foto no tiene personas, responde 200 con `total: 0`.
