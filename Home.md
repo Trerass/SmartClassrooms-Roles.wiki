@@ -24,6 +24,7 @@ No hay base de datos ni cuentas de usuario. Cada foto se analiza una vez, se dev
 - [Instalación y uso](Instalacion-y-uso): cómo ponerlo a funcionar.
 - [Arquitectura](Arquitectura): las piezas, qué hace cada archivo y por qué está hecho así.
 - [Modelos y entrenamiento](Modelos-y-entrenamiento): qué modelos usa, qué tan bien funcionan y cómo entrenar YOLOv8m con roles.
+- [Redes neuronales](Redes-neuronales): YOLOv8m y EfficientNetB0 por dentro, embeddings, entrenamiento y pesos.
 - [API](API): la petición y la respuesta.
 - [Limitaciones](Limitaciones): lo que el sistema no hace o hace mal.
 
