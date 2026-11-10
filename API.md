@@ -26,8 +26,8 @@ curl.exe -F "foto=@foto_salon.jpg" http://127.0.0.1:8000/analizar
     { "rol": "Indeterminado", "color": "#7f7f7f", "personas": 1 }
   ],
   "detecciones": [
-    { "rol": "Estudiante", "color": "#1f77b4", "confianza": 0.87, "caja": [0, 206, 186, 539], "objetos": [] },
-    { "rol": "Aseo", "color": "#2ca02c", "confianza": 1.0, "caja": [205, 25, 374, 437], "objetos": [] }
+    { "rol": "Estudiante", "color": "#1f77b4", "confianza": 0.871, "caja": [0, 188, 183, 517], "objetos": [] },
+    { "rol": "Estudiante", "color": "#1f77b4", "confianza": 0.922, "caja": [44, 67, 138, 200], "objetos": [] }
   ]
 }
 ```
