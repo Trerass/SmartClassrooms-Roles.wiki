@@ -164,7 +164,6 @@ Con el agente, el proyecto ya incluye un modelo de lenguaje. Estos términos apl
 | `class_names.json` | 51 bytes | Orden de las clases: estudiante, persona_aseo, persona_seguridad | En el repositorio |
 | `yolov8m.pt` | 52,1 MB | Detector de personas | Se descarga solo la primera vez |
 | `pesos_base_congelada.weights.h5` | — | Pesos de la etapa A, guardados por si ganaba | Se genera al entrenar; no se sube (`.gitignore`) |
-| `roles_yolo.pt` | — | YOLOv8m entrenado con los roles | No existe; ver [Modelos y entrenamiento](Modelos-y-entrenamiento) |
 | Modelo de lenguaje | — | `nvidia/nemotron-3.5-super-vl-120b-a12b` | En los servidores de NVIDIA; no se descarga |
 
 ## 5. Rendimiento medido

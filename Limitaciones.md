@@ -7,8 +7,9 @@ Lo que conviene tener presente al usarlo o presentarlo.
 - **Es tan bueno como su herramienta de visión.** No ve la foto: si la visión cuenta mal, el agente repite el error sin dudar. Con la foto de un evento real respondió "7 personas, todas estudiantes", pero había unas 9 personas y una de ellas era la expositora.
 - **Necesita internet y una clave de NVIDIA.** Sin ellas, el análisis de fotos funciona, pero el asistente no responde. La capa gratuita de NVIDIA tiene un límite de uso.
 - **Solo conoce el último conteo de cada salón.** No guarda historial, y si la API se reinicia, los conteos se pierden y hay que volver a procesar las fotos.
+- **El límite de 6 llamadas corta comparaciones de todos los salones.** *"Compara la ocupación del 38-101, el 38-102 y el 38-201"* necesita unas 7 llamadas (`listar_salones`, 3 veces `contar_personas` y 3 veces `calcular_ocupacion`). El agente responde con lo que alcanzó a consultar y avisa que llegó al límite. Una herramienta que devuelva el conteo y la ocupación de todos los salones en una sola llamada lo resolvería.
 - **Puede hacer llamadas de más.** En los casos de prueba consultó `listar_salones` aunque no hacía falta. No cambió la respuesta, pero consume llamadas del límite de 6.
-- **Las respuestas pueden traer Markdown**, como `**38-101**`, y el chat lo muestra con los asteriscos.
+- **Puede responder con Markdown aunque se le pide texto plano.** El prompt del sistema lo prohíbe, pero el modelo no siempre obedece; si pasa, el chat muestra los asteriscos.
 
 ## Precisión de la visión
 

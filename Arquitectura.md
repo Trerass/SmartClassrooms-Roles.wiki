@@ -58,8 +58,9 @@ Al modelo de lenguaje solo le llegan la pregunta y los números de las herramien
 | `frontend/vite.config.ts` | Servidor de desarrollo y reenvío a la API |
 | `vision-service/app.py` | La API: `/analizar`, `/preguntar` y `/analisis/{salon}` |
 | `vision-service/agente.py` | Agente: herramientas, esquemas, instrucciones, ciclo con límite y uso por consola |
-| `vision-service/casos_agente.py` | Corre los 5 casos de prueba y escribe `casos_agente.md` |
+| `vision-service/casos_agente.py` | Corre los 5 casos de prueba y escribe `casos_agente_salida.md` |
 | `vision-service/roles_salon.py` | Descarga, recorte, partición, entrenamiento, inferencia y dibujo; también funciona por línea de comandos |
+| `vision-service/explicacion_proyecto.ipynb` | Cuaderno que explica el proyecto con ejemplos y animaciones |
 | `vision-service/.env.example` | Plantilla de la clave del modelo de lenguaje |
 | `vision-service/data_roles/modelo/` | Clasificador entrenado, sus clases, matrices de confusión y curvas |
 | `vision-service/data_roles/solo_train.txt` | Fotos que siempre van a train |

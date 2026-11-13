@@ -70,20 +70,6 @@ python roles_salon.py entrenar                  # fases 1 y 2; métricas y gráf
 
 En CPU, el entrenamiento tarda unos 5 minutos.
 
-## Alternativa: YOLOv8m con los roles
+## Alternativa no hecha: YOLOv8m con los roles
 
-En vez de dos etapas, YOLOv8m encontraría a la persona y daría su rol en un solo paso. Está implementado en `roles_salon.py` (`etiquetar`, `dividir-yolo` y `comparar`), pero **no se entrenó**. Si existe `data_roles/modelo/roles_yolo.pt`, la API lo usa en lugar de las dos etapas.
-
-Pasos:
-1. `python roles_salon.py etiquetar`, y revisar a mano `data_roles/revision_yolo/`.
-2. `python roles_salon.py dividir-yolo`, y comprimir `data_roles/yolo` para subirlo a Google Colab con GPU.
-3. En Colab:
-
-   ```python
-   !pip install -q ultralytics==8.4.201
-   !unzip -q yolo.zip
-   !yolo detect train model=yolov8m.pt data=/content/yolo/data.yaml imgsz=640 epochs=80 batch=16 patience=20 freeze=10 name=roles exist_ok=True
-   ```
-
-4. `python roles_salon.py comparar --pesos best.pt` muestra el error medio de rol por foto de cada sistema. Menos es mejor.
-5. Si gana, copiar `best.pt` como `data_roles/modelo/roles_yolo.pt` y reiniciar la API. Para volver atrás, se borra ese archivo.
+En vez de dos etapas, se podría entrenar YOLOv8m directamente con los tres roles, para encontrar a la persona y dar su rol en un solo paso. No se hizo: el código de prueba que había se borró porque nunca se entrenó.

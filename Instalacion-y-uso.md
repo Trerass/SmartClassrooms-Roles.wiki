@@ -93,8 +93,12 @@ Dentro de `vision-service`:
 
 ```powershell
 python agente.py --foto 38-101=fotos_prueba/salon_aseo.webp "¿Qué tan lleno está el 38-101?"
-python casos_agente.py    # los 5 casos de prueba; reescribe casos_agente.md
+python casos_agente.py    # los 5 casos de prueba; escribe casos_agente_salida.md
 ```
+
+## Cuaderno explicativo
+
+`vision-service/explicacion_proyecto.ipynb` explica el proyecto con ejemplos que se ejecutan: la arquitectura, cómo se analiza una imagen (píxeles y convoluciones), YOLO con IoU y NMS, EfficientNet con softmax y umbral, el entrenamiento y el ciclo del agente, con animaciones. Ábrelo con el kernel del entorno virtual (`pip install ipykernel` si hace falta). Las celdas del agente necesitan internet y la clave en `.env`.
 
 ## Cambiar los salones
 

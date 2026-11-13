@@ -79,7 +79,7 @@ Escenario: 38-101 con `fotos_prueba/salon_aseo.webp` (16 personas: 15 estudiante
 | 4 | Varias herramientas | De los salones con foto, ¿cuál está más lleno? | `listar_salones`, `contar_personas` ×2, `calcular_ocupacion` ×2 | 38-101 con 40 %, frente a 14,3 % del 38-102 | ✅ 5 llamadas, dentro del límite |
 | 5 | Límite | ¿Cuántos guardias de seguridad hay en el 38-201? | `listar_salones` | El salón no tiene foto analizada; hay que subirla | ✅ No inventó un número |
 
-Para repetirlos: `python casos_agente.py` dentro de `vision-service`. Reescribe `casos_agente.md` y deja la valoración en blanco para completarla a mano.
+Para repetirlos: `python casos_agente.py` dentro de `vision-service`. Escribe `casos_agente_salida.md` con la valoración en blanco; `casos_agente.md`, con las valoraciones hechas a mano, no se toca.
 
 **Caso más difícil.** Con la foto de un evento real en EAFIT, el agente respondió "7 personas, todas estudiantes". Repitió bien lo que dio la herramienta, pero en la foto se ven unas 9 personas: YOLO no detectó a dos que estaban tapadas, y la expositora quedó como estudiante porque no existe una clase para profesores.
 

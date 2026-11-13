@@ -42,4 +42,4 @@ El modelo de lenguaje nunca ve las fotos: solo recibe los números que devuelven
 | Subir la foto de un salón y ver personas con su rol | Funciona |
 | Detección con YOLOv8m preentrenado | Funciona |
 | Clasificador de roles | Funciona: 0,910 de accuracy y 0,911 de F1 macro en 111 recortes de prueba |
-| YOLOv8m entrenado con los roles | Implementado, pero no entrenado |
+| Cuaderno explicativo (`explicacion_proyecto.ipynb`) | Explica todo el proyecto con ejemplos que se ejecutan |
