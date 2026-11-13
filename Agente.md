@@ -12,7 +12,7 @@ Las respuestas no están en documentos. Salen de **datos que cambian**, como la 
 |---|---|---|
 | `listar_salones` | ninguno | Id, nombre y capacidad de cada salón, y si tiene una foto analizada |
 | `contar_personas` | `salon` | Total y conteo por rol (Estudiante, Aseo, Seguridad, Indeterminado) de la última foto del salón, y la hora del análisis |
-| `calcular_ocupacion` | `personas`, `capacidad` | Porcentaje de ocupación, cupos libres y si se supera la capacidad |
+| `calcular_ocupacion` | `salon` | Personas, capacidad, porcentaje de ocupación, cupos libres y si se supera la capacidad. Toma el conteo del último análisis y la capacidad de `SALONES`: el modelo no pasa números |
 
 - **Errores:** un salón que no existe, un salón sin foto o argumentos inválidos no detienen al agente. El error vuelve al modelo como resultado de la herramienta, para que lo explique.
 - **Nombres de salón:** `contar_personas` acepta "Aula 38-101", "salón 38-101" o "38-101".
@@ -39,7 +39,7 @@ flowchart TD
 
 ## Límite de llamadas
 
-Como máximo, **6 herramientas por pregunta** (`MAX_LLAMADAS`). La pregunta más larga de las pruebas usó 5.
+Como máximo, **6 herramientas por pregunta** (`MAX_LLAMADAS`). En los casos de prueba ninguna pregunta pasó de 3. Comparar los tres salones también usa 3: una llamada a `calcular_ocupacion` por salón.
 
 Al llegar al límite:
 - Se llama al modelo una última vez **sin herramientas**, así que tiene que responder con lo que ya obtuvo.
@@ -74,10 +74,10 @@ Escenario: 38-101 con `fotos_prueba/salon_aseo.webp` (16 personas: 15 estudiante
 | # | Tipo | Pregunta | Herramientas llamadas | Respuesta | Valoración |
 |---|---|---|---|---|---|
 | 1 | Habitual | ¿Cuántos estudiantes hay en el 38-101? | `contar_personas` | 15 estudiantes | ✅ La herramienta adecuada |
-| 2 | Habitual | ¿Hay personal de aseo en el aula 38-102? | `listar_salones`, `contar_personas` | Sí, 1 persona | ✅ Correcta, con una llamada de más |
-| 3 | Habitual | ¿Qué porcentaje de ocupación tiene el 38-101? | `listar_salones`, `contar_personas`, `calcular_ocupacion` | 40 % (16 de 40), 24 cupos libres | ✅ La cuenta la hizo la herramienta |
-| 4 | Varias herramientas | De los salones con foto, ¿cuál está más lleno? | `listar_salones`, `contar_personas` ×2, `calcular_ocupacion` ×2 | 38-101 con 40 %, frente a 14,3 % del 38-102 | ✅ 5 llamadas, dentro del límite |
-| 5 | Límite | ¿Cuántos guardias de seguridad hay en el 38-201? | `listar_salones` | El salón no tiene foto analizada; hay que subirla | ✅ No inventó un número |
+| 2 | Habitual | ¿Hay personal de aseo en el aula 38-102? | `contar_personas` | Sí, 1 persona | ✅ Correcta, con una sola herramienta |
+| 3 | Habitual | ¿Qué porcentaje de ocupación tiene el 38-101? | `calcular_ocupacion` | 40 % (16 de 40), 24 cupos libres | ✅ Una llamada; la cuenta la hizo la herramienta |
+| 4 | Varias herramientas | De los salones con foto, ¿cuál está más lleno? | `listar_salones`, `calcular_ocupacion` ×2 | 38-101 con 40 %, frente a 14,3 % del 38-102 | ✅ 3 llamadas |
+| 5 | Límite | ¿Cuántos guardias de seguridad hay en el 38-201? | `contar_personas` | El salón no tiene foto analizada; hay que subirla | ✅ No inventó un número |
 
 Para repetirlos: `python casos_agente.py` dentro de `vision-service`. Escribe `casos_agente_salida.md` con la valoración en blanco; `casos_agente.md`, con las valoraciones hechas a mano, no se toca.
 

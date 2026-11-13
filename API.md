@@ -90,8 +90,8 @@ curl.exe -X POST http://127.0.0.1:8000/preguntar -H "Content-Type: application/j
     { "herramienta": "contar_personas", "argumentos": { "salon": "38-101" },
       "resultado": { "salon": "38-101", "total": 16,
         "por_rol": { "Estudiante": 15, "Aseo": 1, "Seguridad": 0, "Indeterminado": 0 }, "hora_analisis": "21:03" } },
-    { "herramienta": "calcular_ocupacion", "argumentos": { "personas": 16, "capacidad": 40 },
-      "resultado": { "personas": 16, "capacidad": 40, "ocupacion_pct": 40.0, "supera_capacidad": false, "cupos_libres": 24 } }
+    { "herramienta": "calcular_ocupacion", "argumentos": { "salon": "38-101" },
+      "resultado": { "salon": "38-101", "personas": 16, "capacidad": 40, "ocupacion_pct": 40.0, "supera_capacidad": false, "cupos_libres": 24 } }
   ],
   "limite_alcanzado": false
 }
