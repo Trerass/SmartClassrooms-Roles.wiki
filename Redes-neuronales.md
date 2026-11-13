@@ -1,6 +1,8 @@
 # Redes neuronales
 
-El sistema usa dos redes en cadena: **YOLOv8m** encuentra a cada persona y **EfficientNetB0** decide su rol. Cada dato de esta página se sacó de los archivos reales del proyecto: los pesos, el código de `vision-service/roles_salon.py` y las gráficas guardadas al entrenar. Lo que no quedó registrado se indica como **no registrado**.
+La herramienta de visión del agente usa dos redes en cadena: **YOLOv8m** encuentra a cada persona y **EfficientNetB0** decide su rol. Encima de ellas, el agente usa un modelo de lenguaje, que se describe en [Agente](Agente).
+
+Cada dato de esta página se sacó de los archivos reales del proyecto: los pesos, el código de `vision-service/roles_salon.py`, el dataset y las gráficas guardadas al entrenar. Lo que no quedó registrado se indica como **no registrado**.
 
 | | YOLOv8m | EfficientNetB0 + capa de roles |
 |---|---|---|
@@ -31,7 +33,7 @@ El sistema usa dos redes en cadena: **YOLOv8m** encuentra a cada persona y **Eff
 
 | Parámetro | Valor | Por qué |
 |---|---|---|
-| Tamaño de análisis (`imgsz`) | 960 px | A 640 se perdían estudiantes tapados y una persona con su balde contaba doble; a 1280 aparecían personas falsas (ver [Arquitectura](Arquitectura)) |
+| Tamaño de análisis (`imgsz`) | 960 px | A 640 se perdían estudiantes tapados y una persona con su balde contaba doble; a 1280 aparecían personas falsas |
 | Confianza mínima | 0,40 | Por debajo, más detecciones falsas |
 | Tamaño mínimo de persona | 16 px de lado | En fotos de baja resolución, las personas del fondo miden 20–40 px |
 | Supresión de duplicados (NMS, IoU) | 0,7 | Valor por defecto de Ultralytics; no se cambia |
@@ -60,21 +62,22 @@ En la inferencia, cada persona se recorta con un 8 % de margen alrededor de su c
 
 El **embedding** de cada persona es el vector de **1280 números** que sale de la capa `gap`. Es la "descripción" que la red hace de la persona: ropa, colores, objetos y postura, en forma de números. La capa final solo combina esos 1280 números para dar las 3 probabilidades.
 
-Los embeddings no se guardan: se calculan en cada análisis y se descartan. Tampoco hay base vectorial ni búsqueda por similitud.
+Los embeddings no se guardan: se calculan en cada análisis y se descartan. Tampoco hay base vectorial ni búsqueda por similitud. El agente no los usa: solo recibe el conteo final.
 
 ### Entrenamiento
 
-**Datos.** 496 recortes de personas, sacados de fotos de internet y revisados a mano:
+**Datos.** 754 recortes de personas, sacados de fotos de internet y revisados a mano:
 
 | | Estudiante | Aseo | Seguridad | Total |
 |---|---|---|---|---|
-| Entrenamiento | 202 | 86 | 53 | 341 |
-| Validación | 52 | 18 | 11 | 81 |
-| Prueba | 41 | 20 | 13 | 74 |
+| Entrenamiento | 217 | 166 | 150 | 533 |
+| Validación | 45 | 35 | 30 | 110 |
+| Prueba | 44 | 36 | 31 | 111 |
 
-- La división es 70 / 15 / 15 **por foto de origen**: todos los recortes de una misma foto quedan en la misma parte, para que el modelo no se evalúe con personas que ya vio. La semilla es 42.
-- Los recortes los hizo YOLO con el subcomando `recortar`. Sus valores por defecto son confianza 0,40 y personas de al menos 96 px. En fotos de aseo y seguridad se descartan las que tienen más de 2 personas y se toma solo la más grande, para no etiquetar a alguien con el rol equivocado. El zip original incluye `yolov8s.pt` y el script de entonces lo usaba por defecto, así que probablemente los recortes se hicieron con ese detector más pequeño. Los argumentos exactos no quedaron registrados.
-- **Pesos por clase** (`compute_class_weight("balanced")`): como hay muchos más estudiantes, los errores en las clases pequeñas cuentan más. Con los conteos de entrenamiento resultan 0,563 para estudiante, 1,322 para aseo y 2,145 para seguridad.
+- La división es 70 / 15 / 15 **por foto de origen**: todos los recortes de una misma foto quedan en la misma parte, para que el modelo no se evalúe con personas que ya vio. Las fotos se ordenan por un hash fijo de su nombre, así que el test se mantiene aunque se agreguen fotos.
+- Las fotos de `data_roles/solo_train.txt` (salones reales y guardias elegidos a mano) van siempre a entrenamiento.
+- Los recortes los hace YOLOv8m con el subcomando `recortar`. Sus valores por defecto son confianza 0,40 y personas de al menos 96 px. En fotos de aseo y seguridad se descartan las que tienen más de 2 personas y se toma solo la más grande, para no etiquetar a alguien con el rol equivocado.
+- **Pesos por clase** (`compute_class_weight("balanced")`): los errores en las clases con menos ejemplos cuentan más. Con los conteos de entrenamiento resultan 0,819 para estudiante, 1,070 para aseo y 1,184 para seguridad.
 
 **Aumento de datos.** Solo al entrenar, cada recorte se modifica al azar. No se usa volteo vertical ni cambios fuertes de color, porque el color del uniforme es una pista útil.
 
@@ -94,44 +97,44 @@ Los embeddings no se guardan: se calculan en cada análisis y se descartan. Tamp
 | Optimizador | Adam, tasa 0,001 | Adam, tasa 0,00001 |
 | Función de pérdida | Entropía cruzada categórica | Igual |
 | Épocas máximas | 15 | 8 |
-| Épocas ejecutadas | 15 (no se detuvo antes) | 6 (early stopping) |
+| Épocas ejecutadas | 15 (no se detuvo antes) | 8 (no se detuvo antes) |
 | Early stopping | Pérdida de validación, paciencia 3, se recuperan los mejores pesos | Igual |
-| Mejor pérdida de validación | ≈ 0,15 | ≈ 0,13 (época 2) |
-| Accuracy de validación en la mejor época | ≈ 0,96 (época 14) | ≈ 0,975 (época 2) |
+| Pérdida de validación al final | ≈ 0,15, y seguía bajando | ≈ 0,13, y seguía bajando |
+| Accuracy de validación al final | ≈ 0,95 | ≈ 0,94, plana desde la época 1 |
 
-El modelo final se elige por la **pérdida de validación**, nunca por el test. Ganó el **fine-tuning**. Hay tres comprobaciones independientes:
-- el optimizador guardado en el modelo tiene tasa 0,00001;
-- 11 de sus 314 tensores de pesos difieren de los de la etapa A;
-- en el modelo guardado quedan 1.346.611 parámetros marcados como entrenables (las 16 capas descongeladas más la capa final).
+El modelo final se elige por la **pérdida de validación**, nunca por el test. Ganó el **fine-tuning**. Dos comprobaciones en el modelo guardado:
+- el optimizador guardado tiene tasa 0,00001, la de la etapa B;
+- quedan 1.346.611 parámetros marcados como entrenables: las 16 capas descongeladas de la base más la capa final.
 
 ![Curvas de la etapa A](imagenes/curvas_base_congelada.png)
 
 ![Curvas de la etapa B](imagenes/curvas_fine_tuning.png)
 
-Los valores marcados con ≈ se leyeron de estas gráficas. El historial numérico de cada época no se guardó.
+Los valores con ≈ se leyeron de estas gráficas: el historial numérico de cada época no se guardó. Como la pérdida de validación seguía bajando al terminar las dos etapas, quizá más épocas habrían ayudado un poco.
 
-### Resultados en el conjunto de prueba (74 recortes)
+### Resultados en el conjunto de prueba (111 recortes)
 
 | | Antes del fine-tuning | Después (modelo final) |
 |---|---|---|
-| Aciertos | 56 de 74 | 59 de 74 |
-| Accuracy | 0,757 | 0,797 |
+| Aciertos | 100 de 111 | 101 de 111 |
+| Accuracy | 0,901 | 0,910 (IC 95 %: 0,856–0,964) |
+| F1 macro | 0,901 | 0,911 |
+
+Las cifras de "antes" salen de la matriz de confusión que guardó el entrenamiento. Los pesos de esa etapa no están en el repositorio. Las de "después" se midieron otra vez con el modelo del repositorio, y coinciden con su matriz guardada.
 
 Modelo final, por clase:
 
 | Clase | Precisión | Recall | F1 | Recortes |
 |---|---|---|---|---|
-| Estudiante | 0,865 | 0,780 | 0,821 | 41 |
-| Aseo | 0,708 | 0,850 | 0,773 | 20 |
-| Seguridad | 0,769 | 0,769 | 0,769 | 13 |
+| Estudiante | 0,974 | 0,841 | 0,902 | 44 |
+| Aseo | 0,892 | 0,917 | 0,904 | 36 |
+| Seguridad | 0,861 | 1,000 | 0,925 | 31 |
 
-F1 macro: 0,787. El fine-tuning mejoró sobre todo a estudiante: pasó de 29 a 32 aciertos, y bajaron de 7 a 3 los estudiantes confundidos con seguridad.
+El fine-tuning solo cambió la fila de estudiante: los confundidos con seguridad bajaron de 5 a 3, y los confundidos con aseo subieron de 3 a 4. Aseo y seguridad quedaron igual.
 
 | Antes | Después |
 |---|---|
 | ![Matriz antes](imagenes/confusion_antes.png) | ![Matriz después](imagenes/confusion_despues.png) |
-
-En validación el accuracy llegó a 0,96–0,975, pero en prueba es 0,797. Con conjuntos tan pequeños (81 y 74 recortes), unas pocas fotos difíciles mueven mucho la cifra. Más datos, sobre todo de seguridad, darían una medida más estable.
 
 ### Cómo se decide el rol
 
@@ -139,13 +142,19 @@ En validación el accuracy llegó a 0,96–0,975, pero en prueba es 0,797. Con c
 2. Se toma el rol con la probabilidad más alta.
 3. Si esa probabilidad es menor a **0,60**, la persona queda como **Indeterminado**: se cuenta, pero sin rol.
 
-## 3. Términos que no aplican a este proyecto
+En el test, 102 de los 111 recortes superan 0,60, y en ellos el modelo acierta el 95,1 %.
 
-| Término | Por qué no aplica | Lo más parecido aquí |
-|---|---|---|
-| **Temperatura** | Es un parámetro de los modelos que generan texto o eligen al azar entre opciones. Aquí no se genera nada ni hay azar al predecir: el softmax se aplica tal cual y siempre gana la clase más probable | Los umbrales de confianza: 0,40 para detectar y 0,60 para asignar rol |
-| **Chunks** | Se usan para partir textos largos antes de dárselos a un modelo de lenguaje. Aquí no se procesa texto | La foto se analiza completa, y cada persona se recorta por separado para el clasificador |
-| **Tokens, prompts, contexto** | Son conceptos de modelos de lenguaje | No hay ninguno en el proyecto |
+## 3. Términos de modelos de lenguaje
+
+Con el agente, el proyecto ya incluye un modelo de lenguaje. Estos términos aplican **solo al agente**, no a las redes de visión.
+
+| Término | En este proyecto |
+|---|---|
+| **Temperatura** | El agente usa `temperature=0`: siempre elige la opción más probable, así que la misma pregunta da respuestas repetibles. Las redes de visión no tienen temperatura: su softmax se aplica tal cual |
+| **Prompt** | Las instrucciones del sistema (`SISTEMA` en `agente.py`) más la pregunta del usuario |
+| **Tokens y contexto** | Cada vuelta del ciclo envía el historial completo: instrucciones, pregunta, pedidos de herramientas y sus resultados. Son pocos mensajes, lejos del límite del modelo |
+| **Herramientas (tool calling)** | Los esquemas JSON de `listar_salones`, `contar_personas` y `calcular_ocupacion` |
+| **Chunks y embeddings de texto** | No aplican: son de RAG, y aquí no hay documentos que partir ni buscar |
 
 ## 4. Archivos de pesos
 
@@ -154,9 +163,9 @@ En validación el accuracy llegó a 0,96–0,975, pero en prueba es 0,797. Con c
 | `clasificador_roles.keras` | 27,9 MB | Clasificador final (arquitectura, pesos y optimizador) | En el repositorio |
 | `class_names.json` | 51 bytes | Orden de las clases: estudiante, persona_aseo, persona_seguridad | En el repositorio |
 | `yolov8m.pt` | 52,1 MB | Detector de personas | Se descarga solo la primera vez |
-| `pesos_base_congelada.weights.h5` | 16,9 MB | Pesos de la etapa A, guardados por si ganaba | Solo en el zip original |
-| `yolov8s.pt` | 22,6 MB | Detector más pequeño, usado para hacer los recortes | Solo en el zip original |
-| `roles_yolo.pt` | — | YOLOv8m entrenado con los roles | Todavía no existe; ver [Modelos y entrenamiento](Modelos-y-entrenamiento) |
+| `pesos_base_congelada.weights.h5` | — | Pesos de la etapa A, guardados por si ganaba | Se genera al entrenar; no se sube (`.gitignore`) |
+| `roles_yolo.pt` | — | YOLOv8m entrenado con los roles | No existe; ver [Modelos y entrenamiento](Modelos-y-entrenamiento) |
+| Modelo de lenguaje | — | `nvidia/nemotron-3.5-super-vl-120b-a12b` | En los servidores de NVIDIA; no se descarga |
 
 ## 5. Rendimiento medido
 
@@ -164,7 +173,6 @@ En un portátil sin GPU (AMD Ryzen 5 7520U, 8 núcleos), analizar una foto con l
 
 ## 6. No registrado
 
-- Los argumentos usados en `recortar` y el detector con que se hicieron los recortes.
-- El tamaño de batch con que se entrenó el clasificador. El script usa 32 por defecto, y las épocas de las gráficas coinciden con los valores por defecto (15 y 8), pero no hay registro de los argumentos usados.
-- El tiempo de entrenamiento y el equipo donde se hizo.
 - El historial numérico por época: solo existen las gráficas.
+- El tamaño de batch con que se entrenó. El script usa 32 por defecto, y las épocas de las gráficas coinciden con los valores por defecto (15 y 8), pero no hay registro de los argumentos usados.
+- El equipo donde se entrenó el modelo actual.
